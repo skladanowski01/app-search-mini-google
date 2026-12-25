@@ -1,0 +1,36 @@
+name: Codzienna aktualizacja dotacji
+
+on:
+ 
+  schedule:
+    - cron: "0 6 * * *"
+
+  workflow_dispatch:
+
+jobs:
+  pobierz-i-wyslij:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Pobierz kod z repozytorium
+        uses: actions/checkout@v4
+
+      - name: Zainstaluj Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Zainstaluj paczki projektu
+        run: npm ci
+
+      - name: Uruchom skrypt pobierz.ts
+        run: npx tsx src/scripts/pobierz.ts
+
+      - name: Wyślij dotacje.json na serwer SeoHost (FTP)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          local-dir: ./src/data/
+          server-dir: /public_html/data/
